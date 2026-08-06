@@ -1,7 +1,8 @@
 import os
 import json
+import re
 from dataclasses import dataclass
-from typing import List, Dict
+from typing import List, Dict, Tuple
 
 import streamlit as st
 
@@ -141,6 +142,103 @@ def build_job_match_prompt(profile: UserProfile, jobs: List[Dict]) -> str:
 """.strip()
 
 
+def build_eval_prompt(profile: UserProfile, feature: str, result: str, jobs: List[Dict]) -> str:
+    jobs_json = json.dumps(jobs, ensure_ascii=False, indent=2)
+    return f"""
+你是一个求职产品评测 Agent。请评估 AI 求职助手刚刚生成的结果是否真的帮助求职者。
+
+请按以下维度分别给 1-5 分，并给出简短理由：
+1. 相关性：是否围绕目标岗位和候选人背景
+2. 证据性：是否能对应到简历经历或岗位 JD
+3. 可执行性：建议是否可以直接修改简历、准备面试或指导投递
+4. 个性化：是否避免泛泛而谈
+5. 风险提示：是否指出经历缺口、能力短板或岗位错配
+
+最后输出：
+- 总分（满分25）
+- 最强的一点
+- 最需要改进的一点
+- 3条可执行优化建议
+
+用户资料：
+{profile_to_text(profile)}
+
+当前功能：{feature}
+
+候选岗位知识库：
+{jobs_json}
+
+AI生成结果：
+{result}
+
+请使用中文，格式清晰，不要输出 JSON。
+""".strip()
+
+
+def job_to_text(job: Dict) -> str:
+    keywords = " ".join(job.get("keywords", []))
+    return f"{job.get('company', '')} {job.get('title', '')} {job.get('city', '')} {keywords} {job.get('description', '')}"
+
+
+def tokenize(text: str) -> List[str]:
+    normalized = text.lower()
+    english_terms = re.findall(r"[a-z0-9]+", normalized)
+    chinese_terms = re.findall(r"[\u4e00-\u9fff]{2,}", normalized)
+    return english_terms + chinese_terms
+
+
+def retrieve_jobs(profile: UserProfile, jobs: List[Dict], top_k: int = 3) -> List[Dict]:
+    query = " ".join(
+        [
+            profile.target_role,
+            profile.target_city,
+            profile.skills,
+            profile.internships,
+            profile.resume_text,
+        ]
+    )
+    query_terms = set(tokenize(query))
+    target = profile.target_role.lower()
+    scored_jobs: List[Tuple[int, Dict]] = []
+
+    for job in jobs:
+        job_text = job_to_text(job).lower()
+        job_terms = set(tokenize(job_text))
+        score = len(query_terms & job_terms)
+
+        for keyword in job.get("keywords", []):
+            if keyword.lower() in query.lower():
+                score += 3
+
+        if profile.target_city and profile.target_city in job.get("city", ""):
+            score += 2
+
+        if any(term in target for term in ["人力", "hr", "招聘"]):
+            if any(term in job_text for term in ["人力", "hr", "招聘", "面试"]):
+                score += 12
+
+        if any(term in target for term in ["ai", "产品", "llm", "推荐", "智能"]):
+            if any(term in job_text for term in ["ai", "产品", "llm", "推荐", "智能", "算法"]):
+                score += 6
+
+        scored_jobs.append((score, job))
+
+    ranked = sorted(scored_jobs, key=lambda item: item[0], reverse=True)
+    return [job for _, job in ranked[:top_k]]
+
+
+def render_retrieved_jobs(jobs: List[Dict]) -> str:
+    lines = ["### RAG参考岗位来源"]
+    for idx, job in enumerate(jobs, start=1):
+        keywords = "、".join(job.get("keywords", []))
+        lines.append(
+            f"{idx}. {job['company']} - {job['title']}（{job['city']}）  \n"
+            f"关键词：{keywords}  \n"
+            f"JD摘要：{job['description']}"
+        )
+    return "\n\n".join(lines)
+
+
 def local_resume_feedback(profile: UserProfile) -> str:
     return """
 ### 适合方向
@@ -270,8 +368,41 @@ def local_job_matches(profile: UserProfile) -> str:
 """.strip()
 
 
-def call_llm(prompt: str) -> str:
-    api_key = os.getenv("DEEPSEEK_API_KEY")
+def local_eval_report(feature: str) -> str:
+    return f"""
+### 求职产品能力评测（本地 Mock）
+
+| 维度 | 分数 | 说明 |
+| --- | --- | --- |
+| 相关性 | 4/5 | 结果围绕“{feature}”展开，基本贴合目标岗位。 |
+| 证据性 | 3/5 | 已结合候选人背景，但还可以更多引用简历项目或岗位 JD。 |
+| 可执行性 | 4/5 | 建议具备一定落地性，可用于修改简历或准备面试。 |
+| 个性化 | 4/5 | 能体现技能、项目和目标岗位，但仍可减少通用表达。 |
+| 风险提示 | 3/5 | 已提示能力补强方向，但可进一步指出岗位错配风险。 |
+
+**总分：18/25**
+
+**最强的一点**：结果能围绕求职场景给出直接可用的建议。  
+**最需要改进的一点**：需要更多引用岗位 JD 和简历原文作为证据。  
+
+**3条可执行优化建议**
+1. 在岗位匹配理由中明确写出“简历证据 + JD要求”的对应关系。
+2. 对每条简历优化建议补充可量化结果或面试表达角度。
+3. 增加能力短板提醒，例如行业认知、指标设计或项目落地经验。
+""".strip()
+
+
+def get_deepseek_api_key() -> str:
+    try:
+        api_key = st.secrets.get("DEEPSEEK_API_KEY", "")
+    except Exception:
+        api_key = ""
+
+    return api_key or os.getenv("DEEPSEEK_API_KEY", "")
+
+
+def call_llm(prompt: str, system_prompt: str = None, temperature: float = 0.7, max_tokens: int = None) -> str:
+    api_key = get_deepseek_api_key()
     if not api_key:
         raise RuntimeError("没有读取到 DEEPSEEK_API_KEY")
 
@@ -283,25 +414,42 @@ def call_llm(prompt: str) -> str:
         base_url="https://api.deepseek.com"
     )
 
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[
+    request_args = {
+        "model": "deepseek-chat",
+        "messages": [
             {
                 "role": "system",
-                "content": "你是一个中文AI求职助手，请输出结构清晰、自然、有逻辑的中文内容。"
+                "content": system_prompt or "你是一个中文AI求职助手，请输出结构清晰、自然、有逻辑的中文内容。"
             },
             {
                 "role": "user",
                 "content": prompt
             }
         ],
-        temperature=0.7,
-    )
+        "temperature": temperature,
+    }
+    if max_tokens is not None:
+        request_args["max_tokens"] = max_tokens
+
+    response = client.chat.completions.create(**request_args)
 
     content = response.choices[0].message.content
     if not content:
         raise RuntimeError("API 返回为空")
     return content
+
+
+def check_api_health() -> Tuple[bool, str]:
+    try:
+        content = call_llm(
+            "请只回复：OK",
+            system_prompt="你是一个API健康检查助手。",
+            temperature=0,
+            max_tokens=8,
+        )
+        return True, content.strip()
+    except Exception as e:
+        return False, str(e)
 
 
 st.title("💼 AI 求职助手 MVP")
@@ -314,6 +462,21 @@ with st.sidebar:
     st.write("3. 选择功能并生成结果")
     st.write("4. 没有 API Key 时将自动使用本地 mock 模式")
     mode = st.radio("运行模式", ["自动", "仅本地Mock"], index=0)
+    eval_enabled = st.checkbox("生成后显示评测面板", value=True)
+
+    api_key_configured = bool(get_deepseek_api_key())
+    if mode == "仅本地Mock":
+        st.info("当前为本地 Mock 模式，不会调用 DeepSeek。")
+    elif not api_key_configured:
+        st.warning("未检测到 DEEPSEEK_API_KEY，将自动使用本地 Mock。")
+    else:
+        if "api_health" not in st.session_state:
+            st.session_state.api_health = check_api_health()
+        ok, message = st.session_state.api_health
+        if ok:
+            st.success("DeepSeek API 已连接")
+        else:
+            st.error(f"DeepSeek API 连接失败：{message}")
 
 col1, col2 = st.columns(2)
 with col1:
@@ -352,6 +515,8 @@ if st.button("生成结果", type="primary"):
         st.stop()
 
     use_mock = mode == "仅本地Mock"
+    retrieved_jobs = retrieve_jobs(profile, SAMPLE_JOBS)
+    eval_report = ""
 
     try:
         with st.spinner("正在分析中..."):
@@ -368,10 +533,18 @@ if st.button("生成结果", type="primary"):
                 result = "【🔥 API 成功调用】\n\n" + call_llm(prompt)
 
             else:
-                prompt = build_job_match_prompt(profile, SAMPLE_JOBS)
+                prompt = build_job_match_prompt(profile, retrieved_jobs)
                 if use_mock:
                     raise RuntimeError("Mock mode")
-                result = "【🔥 API 成功调用】\n\n" + call_llm(prompt)
+                result = "【🔥 API 成功调用】\n\n" + render_retrieved_jobs(retrieved_jobs) + "\n\n" + call_llm(prompt)
+
+            if eval_enabled:
+                eval_prompt = build_eval_prompt(profile, feature, result, retrieved_jobs)
+                eval_report = call_llm(
+                    eval_prompt,
+                    system_prompt="你是一个严谨的中文AI产品评测Agent，请给出客观、可执行的评估。",
+                    temperature=0.2,
+                )
 
     except Exception as e:
         st.error(f"当前未成功调用 DeepSeek API，已自动切换到本地 mock。错误信息：{e}")
@@ -382,10 +555,17 @@ if st.button("生成结果", type="primary"):
         elif feature == "面试题生成":
             result = local_interview_questions(profile)
         else:
-            result = local_job_matches(profile)
+            result = render_retrieved_jobs(retrieved_jobs) + "\n\n" + local_job_matches(profile)
+
+        if eval_enabled:
+            eval_report = local_eval_report(feature)
 
     st.subheader("生成结果")
     st.markdown(result)
+
+    if eval_enabled and eval_report:
+        with st.expander("RAG / Agent 评测面板", expanded=True):
+            st.markdown(eval_report)
 
 st.divider()
 with st.expander("项目亮点（可直接写进简历 / 面试）"):
@@ -394,6 +574,7 @@ with st.expander("项目亮点（可直接写进简历 / 面试）"):
 - 面向 AI 产品求职场景设计，围绕 **简历优化、面试准备、岗位匹配** 三个核心环节构建 MVP。
 - 支持 **LLM 调用 + 本地 Mock 回退**，便于快速演示、开发与上线。
 - 将用户背景结构化后生成个性化建议，体现 **Prompt 设计、产品拆解与体验设计能力**。
-- 岗位匹配由 AI 直接结合用户目标岗位、背景与候选岗位描述进行判断，而非仅依赖固定规则排序。
+- 岗位匹配先基于本地岗位知识库做轻量 RAG 检索，再由 AI 结合用户目标岗位、背景与候选岗位描述进行判断。
+- 引入 LLM-as-judge 评测 Agent，从相关性、证据性、可执行性、个性化和风险提示五个维度评估生成质量。
         """
     )
