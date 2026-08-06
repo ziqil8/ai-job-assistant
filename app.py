@@ -12,7 +12,7 @@ except Exception:
     OpenAI = None
 
 
-st.set_page_config(page_title="AI 求职助手", page_icon="💼", layout="wide")
+st.set_page_config(page_title="互联网求职助手", page_icon="💼", layout="wide")
 print("🔥 我被执行了")
 
 
@@ -30,46 +30,132 @@ class UserProfile:
 
 SAMPLE_JOBS = [
     {
+        "category": "产品",
         "company": "字节跳动",
-        "title": "AI产品经理实习生",
+        "title": "产品经理实习生",
         "city": "北京/上海",
-        "keywords": ["AI产品", "LLM", "推荐系统", "数据分析", "用户需求"],
-        "description": "负责AI应用产品需求分析、功能设计、数据验证与策略优化。",
+        "keywords": ["产品设计", "用户需求", "数据分析", "需求文档", "跨团队协作"],
+        "description": "参与用户需求分析、产品方案设计、PRD撰写、数据复盘与功能迭代。",
     },
     {
-        "company": "小红书",
-        "title": "推荐策略产品实习生",
-        "city": "上海",
-        "keywords": ["推荐系统", "用户增长", "数据分析", "内容理解"],
-        "description": "参与推荐策略迭代、内容分发优化和用户体验提升。",
-    },
-    {
-        "company": "美团",
-        "title": "智能产品经理实习生",
-        "city": "北京",
-        "keywords": ["AI产品", "数据驱动", "平台产品", "策略优化"],
-        "description": "参与智能工具和业务场景结合，推动需求分析与产品落地。",
-    },
-    {
-        "company": "快手",
-        "title": "算法产品经理实习生",
-        "city": "北京",
-        "keywords": ["推荐系统", "算法策略", "实验分析", "用户体验"],
-        "description": "连接算法与业务团队，推动推荐/搜索产品优化。",
-    },
-    {
+        "category": "产品",
         "company": "腾讯",
-        "title": "AI应用产品实习生",
-        "city": "深圳",
-        "keywords": ["LLM", "Agent", "Prompt", "用户研究", "产品设计"],
-        "description": "负责AI助手类产品设计、交互优化和场景探索。",
+        "title": "平台产品实习生",
+        "city": "深圳/北京",
+        "keywords": ["平台产品", "B端产品", "流程优化", "用户研究", "项目推进"],
+        "description": "负责平台工具和业务流程优化，协同研发、设计和运营推动功能落地。",
     },
     {
+        "category": "运营",
+        "company": "小红书",
+        "title": "内容运营实习生",
+        "city": "上海",
+        "keywords": ["内容运营", "社区运营", "活动策划", "用户增长", "数据复盘"],
+        "description": "参与社区内容策划、达人沟通、活动执行和内容增长数据分析。",
+    },
+    {
+        "category": "运营",
+        "company": "美团",
+        "title": "用户运营实习生",
+        "city": "北京",
+        "keywords": ["用户运营", "增长策略", "用户分层", "活动运营", "转化分析"],
+        "description": "负责用户分层、活动策略执行、效果复盘和用户生命周期运营支持。",
+    },
+    {
+        "category": "市场",
+        "company": "阿里巴巴",
+        "title": "市场营销实习生",
+        "city": "杭州/上海",
+        "keywords": ["市场营销", "品牌传播", "整合营销", "竞品分析", "campaign"],
+        "description": "参与市场活动策划、品牌传播、竞品调研和营销项目执行。",
+    },
+    {
+        "category": "市场",
+        "company": "京东",
+        "title": "新媒体营销实习生",
+        "city": "北京",
+        "keywords": ["新媒体", "社媒运营", "文案", "短视频", "传播数据"],
+        "description": "负责新媒体内容策划、文案撰写、账号运营和传播效果分析。",
+    },
+    {
+        "category": "数据",
+        "company": "快手",
+        "title": "数据分析实习生",
+        "city": "北京",
+        "keywords": ["SQL", "Python", "数据分析", "指标体系", "A/B测试"],
+        "description": "支持业务指标建设、数据看板、实验分析和策略效果评估。",
+    },
+    {
+        "category": "数据",
+        "company": "拼多多",
+        "title": "商业分析实习生",
+        "city": "上海",
+        "keywords": ["商业分析", "SQL", "Excel", "策略分析", "数据洞察"],
+        "description": "参与业务专题分析、用户行为研究、经营数据复盘和策略建议输出。",
+    },
+    {
+        "category": "算法",
+        "company": "百度",
+        "title": "算法实习生",
+        "city": "北京",
+        "keywords": ["机器学习", "深度学习", "推荐算法", "NLP", "模型评估"],
+        "description": "参与推荐、搜索或自然语言处理相关算法建模、实验和效果优化。",
+    },
+    {
+        "category": "算法",
+        "company": "腾讯",
+        "title": "搜索推荐算法实习生",
+        "city": "深圳",
+        "keywords": ["推荐系统", "搜索排序", "召回", "特征工程", "离线评估"],
+        "description": "支持搜索推荐场景的召回、排序、特征构建和实验分析。",
+    },
+    {
+        "category": "开发",
+        "company": "字节跳动",
+        "title": "前端开发实习生",
+        "city": "北京/上海/深圳",
+        "keywords": ["前端开发", "JavaScript", "TypeScript", "React", "工程化"],
+        "description": "参与Web端产品功能开发、组件建设、性能优化和工程化实践。",
+    },
+    {
+        "category": "开发",
+        "company": "美团",
+        "title": "后端开发实习生",
+        "city": "北京/上海",
+        "keywords": ["后端开发", "Java", "Python", "数据库", "接口设计"],
+        "description": "负责服务端接口开发、业务逻辑实现、数据存储和系统稳定性优化。",
+    },
+    {
+        "category": "设计",
+        "company": "小红书",
+        "title": "UI/UX设计实习生",
+        "city": "上海",
+        "keywords": ["UI设计", "UX设计", "交互设计", "Figma", "用户体验"],
+        "description": "参与移动端和Web端产品界面设计、交互原型、设计规范和用户体验优化。",
+    },
+    {
+        "category": "设计",
+        "company": "网易",
+        "title": "视觉设计实习生",
+        "city": "杭州/广州",
+        "keywords": ["视觉设计", "品牌设计", "活动设计", "平面设计", "创意表达"],
+        "description": "负责运营活动视觉、品牌物料、社媒图片和设计资产制作。",
+    },
+    {
+        "category": "HR",
         "company": "某互联网公司",
         "title": "人力资源实习生",
         "city": "武汉/上海",
         "keywords": ["招聘", "人力资源", "沟通协调", "员工关系", "面试安排"],
         "description": "负责招聘支持、简历筛选、候选人沟通与面试流程协调。",
+    },
+    {
+        "category": "HR",
+        "company": "快手",
+        "title": "招聘运营实习生",
+        "city": "北京",
+        "keywords": ["招聘运营", "候选人管理", "流程优化", "数据统计", "沟通协调"],
+        "description": "支持招聘流程推进、候选人体验维护、招聘数据统计和校招项目执行。",
     },
 ]
 
@@ -90,11 +176,15 @@ def profile_to_text(profile: UserProfile) -> str:
 
 def build_resume_prompt(profile: UserProfile) -> str:
     return f"""
-你是一名资深AI产品经理面试官和简历顾问。请针对下面候选人的背景，输出：
-1. 适合投递的AI产品方向
+你是一名资深互联网招聘顾问和职业发展顾问。请针对下面候选人的背景和目标岗位，输出：
+1. 适合投递的互联网岗位方向
 2. 简历最需要优化的3个点
 3. 可以直接替换到简历中的3条优化表述
 4. 一段100字以内的个人定位总结
+
+要求：
+- 必须围绕候选人的“目标岗位”生成，不要默认套用单一岗位模板。
+- 如果目标岗位和经历不完全一致，请强调可迁移能力和需要补强的能力。
 
 候选人信息：
 {profile_to_text(profile)}
@@ -105,11 +195,15 @@ def build_resume_prompt(profile: UserProfile) -> str:
 
 def build_interview_prompt(profile: UserProfile) -> str:
     return f"""
-你是一名大厂AI产品经理面试官。请根据下面候选人的背景，生成：
+你是一名互联网大厂面试官，正在面试候选人的目标岗位：{profile.target_role}。请根据候选人的背景，生成：
 1. 8道高频面试题
 2. 每道题考察点
 3. 每道题的回答框架（简短）
 4. 额外给出3道项目深挖题
+
+要求：
+- 面试题必须适配目标岗位，不要默认生成单一岗位的问题。
+- 题目要覆盖岗位动机、核心技能、项目经历、业务理解和协作沟通。
 
 候选人背景：
 {profile_to_text(profile)}
@@ -177,7 +271,7 @@ AI生成结果：
 
 def job_to_text(job: Dict) -> str:
     keywords = " ".join(job.get("keywords", []))
-    return f"{job.get('company', '')} {job.get('title', '')} {job.get('city', '')} {keywords} {job.get('description', '')}"
+    return f"{job.get('category', '')} {job.get('company', '')} {job.get('title', '')} {job.get('city', '')} {keywords} {job.get('description', '')}"
 
 
 def tokenize(text: str) -> List[str]:
@@ -199,27 +293,48 @@ def retrieve_jobs(profile: UserProfile, jobs: List[Dict], top_k: int = 3) -> Lis
     )
     query_terms = set(tokenize(query))
     target = profile.target_role.lower()
+    target_terms = set(tokenize(profile.target_role))
+    category_aliases = {
+        "产品": ["产品", "pm", "prd", "需求", "用户研究", "平台"],
+        "运营": ["运营", "内容", "用户增长", "活动", "社区", "增长"],
+        "市场": ["市场", "营销", "品牌", "新媒体", "社媒", "传播", "campaign"],
+        "数据": ["数据", "分析", "商业分析", "sql", "指标", "bi"],
+        "算法": ["算法", "机器学习", "深度学习", "推荐", "搜索", "nlp", "模型"],
+        "开发": ["开发", "前端", "后端", "工程师", "java", "python", "react", "全栈"],
+        "设计": ["设计", "ui", "ux", "交互", "视觉", "figma"],
+        "HR": ["hr", "人力", "招聘", "校招", "员工关系", "候选人"],
+    }
     scored_jobs: List[Tuple[int, Dict]] = []
 
     for job in jobs:
         job_text = job_to_text(job).lower()
         job_terms = set(tokenize(job_text))
+        title_terms = set(tokenize(job.get("title", "")))
         score = len(query_terms & job_terms)
+        score += len(target_terms & job_terms) * 8
+        score += len(target_terms & title_terms) * 10
 
         for keyword in job.get("keywords", []):
-            if keyword.lower() in query.lower():
+            keyword_lower = keyword.lower()
+            if keyword_lower in target:
+                score += 10
+            elif keyword_lower in query.lower():
                 score += 3
+
+        title = job.get("title", "").lower()
+        if target and (target in title or title in target):
+            score += 20
+
+        category = job.get("category", "")
+        for alias in category_aliases.get(category, []):
+            alias_lower = alias.lower()
+            if alias_lower in target:
+                score += 25
+            elif alias_lower in query.lower():
+                score += 1
 
         if profile.target_city and profile.target_city in job.get("city", ""):
             score += 2
-
-        if any(term in target for term in ["人力", "hr", "招聘"]):
-            if any(term in job_text for term in ["人力", "hr", "招聘", "面试"]):
-                score += 12
-
-        if any(term in target for term in ["ai", "产品", "llm", "推荐", "智能"]):
-            if any(term in job_text for term in ["ai", "产品", "llm", "推荐", "智能", "算法"]):
-                score += 6
 
         scored_jobs.append((score, job))
 
@@ -232,7 +347,7 @@ def render_retrieved_jobs(jobs: List[Dict]) -> str:
     for idx, job in enumerate(jobs, start=1):
         keywords = "、".join(job.get("keywords", []))
         lines.append(
-            f"{idx}. {job['company']} - {job['title']}（{job['city']}）  \n"
+            f"{idx}. [{job.get('category', '互联网')}] {job['company']} - {job['title']}（{job['city']}）  \n"
             f"关键词：{keywords}  \n"
             f"JD摘要：{job['description']}"
         )
@@ -240,132 +355,98 @@ def render_retrieved_jobs(jobs: List[Dict]) -> str:
 
 
 def local_resume_feedback(profile: UserProfile) -> str:
-    return """
+    target_role = profile.target_role or "目标岗位"
+    return f"""
 ### 适合方向
-- AI应用产品经理
-- 推荐策略产品经理
-- 数据驱动型产品经理
+- {target_role}
+- 与{target_role}相近的互联网岗位
+- 能发挥现有技能和项目经验的相关业务方向
 
 ### 最需要优化的3个点
-1. 强化“用户问题—方案—结果”的表述结构
-2. 增加LLM / AI应用项目，补齐大模型产品经验
-3. 提升个人定位，突出“推荐系统 + 数据驱动产品设计”
+1. 强化“岗位要求—个人经历—结果证明”的对应关系
+2. 把项目经历改写成更贴近{target_role}的能力表达
+3. 增加可量化结果，突出影响范围、效率提升或业务价值
 
 ### 可直接替换的3条表述
-- 针对用户决策成本高的问题，设计个性化推荐系统，提升信息筛选效率与推荐相关性。
-- 基于用户行为与内容特征设计混合推荐策略，有效缓解冷启动问题并优化新用户体验。
-- 结合业务场景与数据分析结果推进产品优化，提升系统稳定性、准确性与用户体验。
+- 围绕目标用户和业务问题，拆解关键需求并推进方案落地，提升项目执行效率与结果可衡量性。
+- 基于数据分析和用户反馈识别优化机会，形成可执行方案并持续复盘迭代。
+- 在跨团队协作中负责信息整理、进度推进和结果总结，提升沟通效率与交付质量。
 
 ### 100字以内个人定位
-UIUC数学与计算机科学、经济学复合背景，具备推荐系统、数据分析与系统落地能力，适合AI应用产品、推荐策略产品与数据驱动型产品岗位。
+具备互联网项目实践、数据分析和结构化表达能力，能够围绕{target_role}要求提炼经历亮点，并在业务理解、执行推进和结果复盘中持续创造价值。
 """.strip()
 
 
 def local_interview_questions(profile: UserProfile) -> str:
-    return """
+    target_role = profile.target_role or "目标岗位"
+    return f"""
 ### 8道高频面试题
 
 1. 请做一下自我介绍。  
 - 考察点：背景提炼、表达逻辑、岗位动机  
-- 回答框架：学校背景→项目/实习→为什么做AI产品→应聘动机
+- 回答框架：教育背景→关键项目/实习→为什么适合{target_role}→应聘动机
 
-2. 设计一个帮助大学生找实习的AI产品。  
-- 考察点：产品设计、用户洞察、结构化表达  
-- 回答框架：目标用户→痛点→核心功能→指标→迭代
+2. 你为什么想投递{target_role}？  
+- 考察点：岗位理解、职业动机、匹配度  
+- 回答框架：岗位认知→自身经历→能力匹配→未来成长
 
-3. 你的推荐系统项目为什么要做混合推荐？  
-- 考察点：项目理解、策略设计  
-- 回答框架：问题→单一方案不足→混合方案→结果
+3. 请讲一个最能体现你岗位能力的项目。  
+- 考察点：项目深度、职责边界、结果意识  
+- 回答框架：背景→任务→行动→结果→复盘
 
-4. 如何评估一个AI产品是否做得好？  
-- 考察点：指标意识、产品思维  
-- 回答框架：北极星指标→过程指标→用户反馈→A/B测试
+4. 如果你负责一个新任务，会如何拆解并推进？  
+- 考察点：结构化思考、执行力、协作方式  
+- 回答框架：目标→拆解→优先级→协作→复盘
 
-5. 如果推荐结果不准，你会怎么排查？  
-- 考察点：问题分析、数据思维  
-- 回答框架：用户/数据/模型/策略/前端展示分层排查
+5. 你如何用数据或反馈判断工作效果？  
+- 考察点：指标意识、复盘能力  
+- 回答框架：目标指标→过程数据→用户反馈→改进动作
 
-6. 为什么你想做AI产品而不是纯开发？  
-- 考察点：职业动机  
-- 回答框架：技术理解→更关注用户价值与产品落地
+6. 遇到跨团队沟通不顺，你会怎么处理？  
+- 考察点：沟通协作、推进能力  
+- 回答框架：澄清目标→对齐分工→同步风险→推动决策
 
-7. 大模型产品和传统产品的区别是什么？  
-- 考察点：AI产品认知  
-- 回答框架：不确定性、Prompt、评估方式、用户预期管理
+7. 你相比其他候选人的优势是什么？  
+- 考察点：自我认知、差异化表达  
+- 回答框架：能力标签→经历证据→岗位价值
 
-8. 实习中你做过什么最像产品经理的事情？  
-- 考察点：迁移能力  
-- 回答框架：场景发现→需求定义→方案设计→结果
+8. 如果入职后发现能力短板，你会如何补齐？  
+- 考察点：学习能力、成长意识  
+- 回答框架：识别差距→学习计划→实践验证→阶段复盘
 
 ### 项目深挖题
-- 你的滑雪推荐系统用户是谁？为什么这么定义特征？
-- 会议同步系统里，如何平衡过滤噪音和召回重要会议信息？
-- 如果让你把路径推荐系统产品化，你会先上线哪些功能？
+- 这个项目中你最核心的贡献是什么？如何证明？
+- 如果重新做一次，你会优先优化哪个环节？
+- 这个项目如何迁移到{target_role}的工作场景中？
 """.strip()
 
 
-def local_job_matches(profile: UserProfile) -> str:
-    target = profile.target_role.strip()
-    if "人力" in target or "hr" in target.lower() or "招聘" in target:
-        return """
-### 最推荐的3个岗位
+def local_job_matches(profile: UserProfile, jobs: List[Dict]) -> str:
+    lines = ["### 最推荐的3个岗位"]
+    for idx, job in enumerate(jobs, start=1):
+        keywords = "、".join(job.get("keywords", [])[:4])
+        lines.append(
+            f"{idx}. {job['company']} - {job['title']}  \n"
+            f"- 匹配理由：  \n"
+            f"  - 该岗位属于{job.get('category', '互联网')}方向，与目标岗位“{profile.target_role}”存在较强相关性。  \n"
+            f"  - 岗位关键词包括{keywords}，可结合候选人的技能、项目和简历经历进一步证明匹配度。  \n"
+            f"  - 排在该位置是因为 RAG 检索中岗位名称、关键词或城市与候选人输入更接近。"
+        )
 
-1. 某互联网公司 - 人力资源实习生  
-- 匹配理由：
-  - 目标岗位与候选人输入的人力资源方向高度一致。
-  - 候选人具备较强的数据处理与沟通组织能力，可迁移到招聘支持和流程协调场景。
-  - 虽然专业背景偏技术，但具备跨职能学习潜力。
-
-2. 字节跳动 - AI产品经理实习生  
-- 匹配理由：
-  - 候选人技术与数据背景很强，适合作为备选方向。
-  - 若未来希望回到AI产品方向，该岗位匹配度仍较高。
-
-3. 小红书 - 推荐策略产品实习生  
-- 匹配理由：
-  - 候选人具备推荐系统相关项目经验。
-  - 与数据分析和内容理解相关能力较匹配。
-
+    lines.append(
+        """
 ### 申请优先级建议
-- 第一优先：人力资源 / 招聘相关岗位
-- 第二优先：AI产品 / 智能产品岗位
-- 第三优先：推荐策略 / 数据驱动岗位
+- 第一优先：目标岗位完全一致、JD关键词能被简历证明的岗位
+- 第二优先：岗位族相近、能力可迁移的互联网岗位
+- 第三优先：需要明显补强专业技能或行业经验的挑战型岗位
 
 ### 建议补强能力
-- 增加招聘流程、候选人沟通等HR场景理解
-- 补充组织协调、沟通表达相关案例
-- 准备说明为什么从技术背景转向HR方向
+- 针对目标岗位补充1-2个高匹配项目或作品集案例
+- 在简历中增加量化结果、工具方法和业务影响
+- 准备“为什么适合该岗位”和“经历如何迁移”的面试表达
 """.strip()
-
-    return """
-### 最推荐的3个岗位
-
-1. 字节跳动 - AI产品经理实习生  
-- 匹配理由：
-  - 目标岗位与候选人输入的AI产品方向一致。
-  - 候选人具备推荐系统、数据分析和产品落地相关背景。
-  - 与岗位关键词和项目经历匹配度较高。
-
-2. 小红书 - 推荐策略产品实习生  
-- 匹配理由：
-  - 候选人具备推荐系统相关项目经验。
-  - 与推荐策略、内容分发和数据分析能力较匹配。
-
-3. 腾讯 - AI应用产品实习生  
-- 匹配理由：
-  - 候选人具备Prompt设计与AI产品兴趣。
-  - 适合作为AI应用方向的补充选择。
-
-### 申请优先级建议
-- 第一优先：推荐策略 / AI应用产品
-- 第二优先：数据驱动 / 智能平台产品
-- 第三优先：算法产品 / 策略产品
-
-### 建议补强能力
-- 补一个LLM应用项目
-- 强化自我介绍和产品Case表达
-- 准备推荐系统、指标分析、A/B测试基础问答
-""".strip()
+    )
+    return "\n\n".join(lines)
 
 
 def local_eval_report(feature: str) -> str:
@@ -452,8 +533,8 @@ def check_api_health() -> Tuple[bool, str]:
         return False, str(e)
 
 
-st.title("💼 AI 求职助手 MVP")
-st.caption("为 AI 产品经理 / 推荐策略 / 数据驱动岗位求职者提供简历优化、面试题生成与岗位匹配。")
+st.title("💼 互联网求职助手 MVP")
+st.caption("为产品、运营、市场、数据、算法、开发、设计、HR等互联网岗位求职者提供简历优化、面试题生成与岗位匹配。")
 
 with st.sidebar:
     st.header("使用说明")
@@ -480,14 +561,14 @@ with st.sidebar:
 
 col1, col2 = st.columns(2)
 with col1:
-    name = st.text_input("姓名", value="刘子绮")
-    school = st.text_input("学校", value="UIUC")
-    major = st.text_input("专业", value="数学与计算机科学 + 经济学")
-    target_role = st.text_input("目标岗位", value="AI产品经理实习生")
+    name = st.text_input("姓名", value="求职者")
+    school = st.text_input("学校", value="某大学")
+    major = st.text_input("专业", value="计算机科学 / 商科 / 设计 / 传媒等")
+    target_role = st.text_input("目标岗位", value="产品经理实习生")
 with col2:
     target_city = st.text_input("目标城市", value="北京/上海/深圳")
-    skills = st.text_area("技能", value="Python, SQL, 推荐系统, 数据分析, Prompt设计")
-    internships = st.text_area("实习/项目关键词", value="推荐系统, 数据平台, 会议同步系统, 路径推荐")
+    skills = st.text_area("技能", value="数据分析, 用户研究, 项目推进, SQL, Python, Figma, 文案策划")
+    internships = st.text_area("实习/项目关键词", value="校园项目, 数据分析, 用户调研, 活动运营, 产品原型, 前后端开发")
 
 resume_text = st.text_area(
     "粘贴简历文本",
@@ -555,7 +636,7 @@ if st.button("生成结果", type="primary"):
         elif feature == "面试题生成":
             result = local_interview_questions(profile)
         else:
-            result = render_retrieved_jobs(retrieved_jobs) + "\n\n" + local_job_matches(profile)
+            result = render_retrieved_jobs(retrieved_jobs) + "\n\n" + local_job_matches(profile, retrieved_jobs)
 
         if eval_enabled:
             eval_report = local_eval_report(feature)
@@ -571,10 +652,10 @@ st.divider()
 with st.expander("项目亮点（可直接写进简历 / 面试）"):
     st.markdown(
         """
-- 面向 AI 产品求职场景设计，围绕 **简历优化、面试准备、岗位匹配** 三个核心环节构建 MVP。
+- 面向互联网核心岗位求职场景设计，覆盖 **产品、运营、市场、数据、算法、开发、设计、HR** 等岗位族。
 - 支持 **LLM 调用 + 本地 Mock 回退**，便于快速演示、开发与上线。
 - 将用户背景结构化后生成个性化建议，体现 **Prompt 设计、产品拆解与体验设计能力**。
-- 岗位匹配先基于本地岗位知识库做轻量 RAG 检索，再由 AI 结合用户目标岗位、背景与候选岗位描述进行判断。
+- 岗位匹配先基于多岗位族本地知识库做轻量 RAG 检索，再由 AI 结合用户目标岗位、背景与候选岗位描述进行判断。
 - 引入 LLM-as-judge 评测 Agent，从相关性、证据性、可执行性、个性化和风险提示五个维度评估生成质量。
         """
     )
